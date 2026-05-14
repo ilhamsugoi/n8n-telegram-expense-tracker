@@ -1,0 +1,653 @@
+﻿{
+    "name":  "Telegram Expense Tracker Template",
+    "nodes":  [
+                  {
+                      "parameters":  {
+                                         "httpMethod":  "POST",
+                                         "path":  "tg-expense",
+                                         "responseMode":  "responseNode",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "64012319-222a-434e-b76e-1c2d7cab9726",
+                      "name":  "Telegram Webhook",
+                      "type":  "n8n-nodes-base.webhook",
+                      "typeVersion":  2,
+                      "position":  [
+                                       -224,
+                                       160
+                                   ],
+                      "webhookId":  "53fad620-ef17-4ad9-9962-d7376218e1e8"
+                  },
+                  {
+                      "parameters":  {
+                                         "respondWith":  "text",
+                                         "responseBody":  "OK",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "8442c5e7-8985-482b-bee5-fd76411ab981",
+                      "name":  "Respond 200",
+                      "type":  "n8n-nodes-base.respondToWebhook",
+                      "typeVersion":  1,
+                      "position":  [
+                                       0,
+                                       0
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const body = $input.item.json.body;\nconst msg = body?.message || body?.edited_message;\nif (!msg) return [];\n\nconst chatId = msg.chat?.id?.toString() || \u0027\u0027;\nconst type = msg.photo ? \u0027photo\u0027 : \u0027text\u0027;\nconst text = msg.text || msg.caption || \u0027\u0027;\nconst fileId = msg.photo ? msg.photo[msg.photo.length - 1].file_id : \u0027\u0027;\n\nconst allowedIds = ($env.ALLOWED_CHAT_IDS || \u0027REPLACE_CHAT_ID_1,REPLACE_CHAT_ID_2\u0027)\n  .split(\u0027,\u0027)\n  .map(id =\u003e id.trim())\n  .filter(Boolean);\n\nconst allowed = allowedIds.includes(chatId);\nconst userLabels = {\n  REPLACE_CHAT_ID_1: \u0027Kamu\u0027,\n  REPLACE_CHAT_ID_2: \u0027Istri\u0027\n};\nconst namaUser = userLabels[chatId] || \u0027User\u0027;\n\nreturn [{ json: { chatId, type, text, fileId, allowed, namaUser } }];"
+                                     },
+                      "id":  "da7c1ae7-0f7b-4222-ada6-470d8f98d9c8",
+                      "name":  "Extract Message",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       0,
+                                       160
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "boolean":  [
+                                                                            {
+                                                                                "value1":  "={{ $json.allowed }}",
+                                                                                "value2":  true
+                                                                            }
+                                                                        ]
+                                                        }
+                                     },
+                      "id":  "ef2c8183-1fce-45fc-aef8-40720bc22095",
+                      "name":  "Whitelist Check",
+                      "type":  "n8n-nodes-base.if",
+                      "typeVersion":  1,
+                      "position":  [
+                                       208,
+                                       160
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "string":  [
+                                                                           {
+                                                                               "value1":  "={{ $json.type }}",
+                                                                               "value2":  "photo"
+                                                                           }
+                                                                       ]
+                                                        }
+                                     },
+                      "id":  "b7d7aa8c-c82e-4bb2-b6f3-a0eb017caf86",
+                      "name":  "Text or Photo?",
+                      "type":  "n8n-nodes-base.if",
+                      "typeVersion":  1,
+                      "position":  [
+                                       400,
+                                       160
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "url":  "=https://api.telegram.org/bot{{ $env.TELEGRAM_BOT_TOKEN }}/getFile?file_id={{ $json.fileId }}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "7886704a-261f-411f-b4da-57a6c358da4e",
+                      "name":  "Get File Path",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4,
+                      "position":  [
+                                       608,
+                                       48
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "url":  "=https://api.telegram.org/file/bot{{ $env.TELEGRAM_BOT_TOKEN }}/{{ $json.result.file_path }}",
+                                         "options":  {
+                                                         "response":  {
+                                                                          "response":  {
+                                                                                           "responseFormat":  "file"
+                                                                                       }
+                                                                      }
+                                                     }
+                                     },
+                      "id":  "7f0d75ce-edc7-465c-8073-b9e3c859619e",
+                      "name":  "Download Photo",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4,
+                      "position":  [
+                                       800,
+                                       48
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const binaryData = $input.item.binary?.data;\nconst base64 = binaryData?.data || \u0027\u0027;\nconst mimeType = binaryData?.mimeType || \u0027image/jpeg\u0027;\n\nconst prompt = \u0027Foto struk/nota belanja. Kembalikan HANYA JSON valid tanpa markdown dan tanpa penjelasan. Format: {\"tanggal\":\"YYYY-MM-DD\",\"nominal\":0,\"kategori\":\"Makan\",\"deskripsi\":\"\",\"toko\":\"\"}. Pilihan kategori: Makan, Transportasi, Belanja, Tagihan, Kesehatan, Hiburan, Kafe, Lainnya. Nominal harus angka integer.\u0027;\n\nconst body = {\n  contents: [{\n    parts: [\n      { inline_data: { mime_type: mimeType, data: base64 } },\n      { text: prompt }\n    ]\n  }]\n};\n\nreturn [{\n  json: {\n    ...$input.item.json,\n    geminiOCRBody: JSON.stringify(body)\n  }\n}];"
+                                     },
+                      "id":  "aaa11111-0001-0001-0001-000000000001",
+                      "name":  "Code OCR Body",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       1000,
+                                       48
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "method":  "POST",
+                                         "url":  "=https://generativelanguage.googleapis.com/v1beta/models/{{ $env.GEMINI_MODEL || \"gemini-1.5-flash\" }}:generateContent?key={{ $env.GEMINI_API_KEY }}",
+                                         "sendBody":  true,
+                                         "contentType":  "raw",
+                                         "rawContentType":  "application/json",
+                                         "body":  "={{ $json.geminiOCRBody }}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "5beb7982-8c3d-4fa8-8920-561078edb5cc",
+                      "name":  "Gemini OCR Photo",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4,
+                      "position":  [
+                                       1200,
+                                       48
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const raw=$input.item.json.candidates?.[0]?.content?.parts?.[0]?.text||\u0027{}\u0027;\ntry {\n  const d=JSON.parse(raw.replace(/```json|```/g,\u0027\u0027).trim());\n  return[{json:{...d,sumber:\u0027struk\u0027,nominal:Number(d.nominal)||0}}];\n} catch(e) {\n  return[{json:{tanggal:new Date().toISOString().split(\u0027T\u0027)[0],nominal:0,kategori:\u0027Lainnya\u0027,deskripsi:\u0027Gagal baca struk\u0027,toko:\u0027\u0027,sumber:\u0027struk\u0027}}];\n}"
+                                     },
+                      "id":  "f9f09ba8-88bc-4620-b2d5-2eb479ca1a6c",
+                      "name":  "Parse Photo",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       1400,
+                                       48
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const text = $input.item.json.text;\nconst today = new Date().toISOString().split(\u0027T\u0027)[0];\n\nconst prompt = \u0027Parse pesan pengeluaran berikut. Kembalikan HANYA JSON valid tanpa markdown dan tanpa penjelasan. Pesan: \u0027 + text + \u0027. Format response: {\"tanggal\":\"\u0027 + today + \u0027\",\"nominal\":0,\"kategori\":\"Makan\",\"deskripsi\":\"\",\"toko\":\"\"}. Pilihan kategori: Makan, Transportasi, Belanja, Tagihan, Kesehatan, Hiburan, Kafe, Lainnya. Konversi: rb/k=x1000, jt=x1000000. Nominal harus angka integer.\u0027;\n\nconst body = {\n  contents: [{\n    parts: [{ text: prompt }]\n  }]\n};\n\nreturn [{\n  json: {\n    ...$input.item.json,\n    geminiBody: JSON.stringify(body)\n  }\n}];"
+                                     },
+                      "id":  "d65f7ac1-fb0c-4de7-964a-4255fc38d2d8",
+                      "name":  "Code in JavaScript",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       480,
+                                       272
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "method":  "POST",
+                                         "url":  "=https://generativelanguage.googleapis.com/v1beta/models/{{ $env.GEMINI_MODEL || \"gemini-1.5-flash\" }}:generateContent?key={{ $env.GEMINI_API_KEY }}",
+                                         "sendBody":  true,
+                                         "contentType":  "raw",
+                                         "rawContentType":  "application/json",
+                                         "body":  "={{ $json.geminiBody }}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "8c09ad83-fa84-48ce-ac82-68e6d9b92f05",
+                      "name":  "Gemini Parse Text",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4,
+                      "position":  [
+                                       672,
+                                       272
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const raw=$input.item.json.candidates?.[0]?.content?.parts?.[0]?.text||\u0027{}\u0027;\ntry {\n  const d=JSON.parse(raw.replace(/```json|```/g,\u0027\u0027).trim());\n  return[{json:{...d,sumber:\u0027teks\u0027,nominal:Number(d.nominal)||0}}];\n} catch(e) {\n  return[{json:{tanggal:new Date().toISOString().split(\u0027T\u0027)[0],nominal:0,kategori:\u0027Lainnya\u0027,deskripsi:\u0027Gagal parse\u0027,toko:\u0027\u0027,sumber:\u0027teks\u0027}}];\n}"
+                                     },
+                      "id":  "173d1a87-aa0c-4a0c-9ade-191652d3afa5",
+                      "name":  "Parse Text",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       864,
+                                       272
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "mode":  "chooseBranch"
+                                     },
+                      "id":  "cb1e70c4-908e-4471-b1dc-0ef3d20a3372",
+                      "name":  "Merge Results",
+                      "type":  "n8n-nodes-base.merge",
+                      "typeVersion":  3,
+                      "position":  [
+                                       1080,
+                                       272
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "conditions":  {
+                                                            "string":  [
+                                                                           {
+                                                                               "value1":  "={{ $json.sumber + \":\" + $json.kategori }}",
+                                                                               "operation":  "regex",
+                                                                               "value2":  "^struk:(Tagihan|Kesehatan)$"
+                                                                           }
+                                                                       ]
+                                                        }
+                                     },
+                      "id":  "30c47ec4-72f3-44e7-b4de-7f1ed3fb1e5b",
+                      "name":  "Receipt Archive Check",
+                      "type":  "n8n-nodes-base.if",
+                      "typeVersion":  1,
+                      "position":  [
+                                       1280,
+                                       272
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "name":  "=struk_{{ $(\u0027Extract Message\u0027).item.json.namaUser }}_{{ $(\u0027Merge Results\u0027).item.json.kategori }}_{{ new Date().toISOString().slice(0,10) }}.jpg",
+                                         "driveId":  {
+                                                         "__rl":  true,
+                                                         "value":  "My Drive",
+                                                         "mode":  "list"
+                                                     },
+                                         "folderId":  {
+                                                          "__rl":  true,
+                                                          "value":  "={{ $env.GOOGLE_DRIVE_FOLDER_ID }}",
+                                                          "mode":  "id"
+                                                      },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "e6ed5d87-a0c2-4276-89ae-5abaa179ade3",
+                      "name":  "Upload ke Google Drive",
+                      "type":  "n8n-nodes-base.googleDrive",
+                      "typeVersion":  3,
+                      "position":  [
+                                       1488,
+                                       176
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const link=$input.item.json.webViewLink||\u0027\u0027;\nconst m=$(\u0027Merge Results\u0027).item.json;\nreturn[{json:{...m,fotoStrukLink:link}}];"
+                                     },
+                      "id":  "312e3510-1ad8-4bfc-b07a-692aa8ee57ac",
+                      "name":  "Attach Drive Link",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       1680,
+                                       176
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const m=$input.item.json;\nreturn[{json:{...m,fotoStrukLink:\u0027\u0027}}];"
+                                     },
+                      "id":  "2fa09c71-d33c-4834-a6a1-a3af0d330305",
+                      "name":  "No Drive Upload",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       1488,
+                                       368
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "mode":  "chooseBranch"
+                                     },
+                      "id":  "bbf8a15a-60a0-4d5f-b499-1a7cf47b6f80",
+                      "name":  "Merge Before Sheets",
+                      "type":  "n8n-nodes-base.merge",
+                      "typeVersion":  3,
+                      "position":  [
+                                       1888,
+                                       272
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "operation":  "append",
+                                         "documentId":  {
+                                                            "__rl":  true,
+                                                            "value":  "={{ $env.GOOGLE_SHEETS_DOCUMENT_ID }}",
+                                                            "mode":  "id"
+                                                        },
+                                         "sheetName":  {
+                                                           "__rl":  true,
+                                                           "value":  "={{ $env.GOOGLE_SHEETS_SHEET_NAME || \"Sheet1\" }}",
+                                                           "mode":  "name"
+                                                       },
+                                         "columns":  {
+                                                         "mappingMode":  "defineBelow",
+                                                         "value":  {
+                                                                       "Tanggal":  "={{ $json.tanggal }}",
+                                                                       "Nominal":  "={{ $json.nominal }}",
+                                                                       "Kategori":  "={{ $json.kategori }}",
+                                                                       "Deskripsi":  "={{ $json.deskripsi }}",
+                                                                       "Toko":  "={{ $json.toko||\u0027\u0027 }}",
+                                                                       "Sumber":  "={{ $json.sumber }}",
+                                                                       "Oleh":  "={{ $(\u0027Extract Message\u0027).item.json.namaUser }}",
+                                                                       "Chat ID":  "={{ $(\u0027Extract Message\u0027).item.json.chatId }}",
+                                                                       "Foto Struk":  "={{ $json.fotoStrukLink||\u0027\u0027 }}"
+                                                                   }
+                                                     },
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "3ea68ed4-a809-43ae-9278-1b7135fd1558",
+                      "name":  "Simpan ke Google Sheets",
+                      "type":  "n8n-nodes-base.googleSheets",
+                      "typeVersion":  4,
+                      "position":  [
+                                       2080,
+                                       272
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "jsCode":  "const chatId = $(\u0027Extract Message\u0027).item.json.chatId;\nconst namaUser = $(\u0027Extract Message\u0027).item.json.namaUser;\nconst d = $input.item.json;\n\nconst nominalFormatted = Number(d.nominal).toLocaleString(\u0027id-ID\u0027);\nconst header = d.sumber === \u0027struk\u0027 ? \u0027*Struk berhasil dibaca!*\u0027 : \u0027*Pengeluaran dicatat!*\u0027;\nconst toko = d.toko ? \u0027\\nToko: \u0027 + d.toko : \u0027\u0027;\nconst drive = d.fotoStrukLink ? \u0027\\nStruk disimpan ke Drive.\u0027 : \u0027\u0027;\n\nconst text = header + \u0027 _(\u0027 + namaUser + \u0027)_\\nKategori: \u0027 + d.kategori + \u0027\\nNominal: Rp \u0027 + nominalFormatted + \u0027\\nDeskripsi: \u0027 + d.deskripsi + toko + \u0027\\nTanggal: \u0027 + d.tanggal + drive;\n\nconst replyBody = JSON.stringify({\n  chat_id: chatId,\n  parse_mode: \u0027Markdown\u0027,\n  text: text\n});\n\nreturn [{ json: { ...d, replyBody, chatId } }];"
+                                     },
+                      "id":  "aaa22222-0002-0002-0002-000000000002",
+                      "name":  "Code Reply Body",
+                      "type":  "n8n-nodes-base.code",
+                      "typeVersion":  2,
+                      "position":  [
+                                       2280,
+                                       272
+                                   ]
+                  },
+                  {
+                      "parameters":  {
+                                         "method":  "POST",
+                                         "url":  "=https://api.telegram.org/bot{{ $env.TELEGRAM_BOT_TOKEN }}/sendMessage",
+                                         "sendBody":  true,
+                                         "contentType":  "raw",
+                                         "rawContentType":  "application/json",
+                                         "body":  "={{ $json.replyBody }}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "id":  "6946b976-d843-465c-a340-72fff9616652",
+                      "name":  "Kirim Balasan",
+                      "type":  "n8n-nodes-base.httpRequest",
+                      "typeVersion":  4,
+                      "position":  [
+                                       2480,
+                                       272
+                                   ]
+                  }
+              ],
+    "connections":  {
+                        "Telegram Webhook":  {
+                                                 "main":  [
+                                                              [
+                                                                  {
+                                                                      "node":  "Respond 200",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  },
+                                                                  {
+                                                                      "node":  "Extract Message",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  }
+                                                              ]
+                                                          ]
+                                             },
+                        "Extract Message":  {
+                                                "main":  [
+                                                             [
+                                                                 {
+                                                                     "node":  "Whitelist Check",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ]
+                                                         ]
+                                            },
+                        "Whitelist Check":  {
+                                                "main":  [
+                                                             [
+                                                                 {
+                                                                     "node":  "Text or Photo?",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ],
+                                                             [
+
+                                                             ]
+                                                         ]
+                                            },
+                        "Text or Photo?":  {
+                                               "main":  [
+                                                            [
+                                                                {
+                                                                    "node":  "Get File Path",
+                                                                    "type":  "main",
+                                                                    "index":  0
+                                                                }
+                                                            ],
+                                                            [
+                                                                {
+                                                                    "node":  "Code in JavaScript",
+                                                                    "type":  "main",
+                                                                    "index":  0
+                                                                }
+                                                            ]
+                                                        ]
+                                           },
+                        "Get File Path":  {
+                                              "main":  [
+                                                           [
+                                                               {
+                                                                   "node":  "Download Photo",
+                                                                   "type":  "main",
+                                                                   "index":  0
+                                                               }
+                                                           ]
+                                                       ]
+                                          },
+                        "Download Photo":  {
+                                               "main":  [
+                                                            [
+                                                                {
+                                                                    "node":  "Code OCR Body",
+                                                                    "type":  "main",
+                                                                    "index":  0
+                                                                }
+                                                            ]
+                                                        ]
+                                           },
+                        "Code OCR Body":  {
+                                              "main":  [
+                                                           [
+                                                               {
+                                                                   "node":  "Gemini OCR Photo",
+                                                                   "type":  "main",
+                                                                   "index":  0
+                                                               }
+                                                           ]
+                                                       ]
+                                          },
+                        "Gemini OCR Photo":  {
+                                                 "main":  [
+                                                              [
+                                                                  {
+                                                                      "node":  "Parse Photo",
+                                                                      "type":  "main",
+                                                                      "index":  0
+                                                                  }
+                                                              ]
+                                                          ]
+                                             },
+                        "Parse Photo":  {
+                                            "main":  [
+                                                         [
+                                                             {
+                                                                 "node":  "Merge Results",
+                                                                 "type":  "main",
+                                                                 "index":  0
+                                                             }
+                                                         ]
+                                                     ]
+                                        },
+                        "Code in JavaScript":  {
+                                                   "main":  [
+                                                                [
+                                                                    {
+                                                                        "node":  "Gemini Parse Text",
+                                                                        "type":  "main",
+                                                                        "index":  0
+                                                                    }
+                                                                ]
+                                                            ]
+                                               },
+                        "Gemini Parse Text":  {
+                                                  "main":  [
+                                                               [
+                                                                   {
+                                                                       "node":  "Parse Text",
+                                                                       "type":  "main",
+                                                                       "index":  0
+                                                                   }
+                                                               ]
+                                                           ]
+                                              },
+                        "Parse Text":  {
+                                           "main":  [
+                                                        [
+                                                            {
+                                                                "node":  "Merge Results",
+                                                                "type":  "main",
+                                                                "index":  1
+                                                            }
+                                                        ]
+                                                    ]
+                                       },
+                        "Merge Results":  {
+                                              "main":  [
+                                                           [
+                                                               {
+                                                                   "node":  "Receipt Archive Check",
+                                                                   "type":  "main",
+                                                                   "index":  0
+                                                               }
+                                                           ]
+                                                       ]
+                                          },
+                        "Receipt Archive Check":  {
+                                                      "main":  [
+                                                                   [
+                                                                       {
+                                                                           "node":  "Upload ke Google Drive",
+                                                                           "type":  "main",
+                                                                           "index":  0
+                                                                       }
+                                                                   ],
+                                                                   [
+                                                                       {
+                                                                           "node":  "No Drive Upload",
+                                                                           "type":  "main",
+                                                                           "index":  0
+                                                                       }
+                                                                   ]
+                                                               ]
+                                                  },
+                        "Upload ke Google Drive":  {
+                                                       "main":  [
+                                                                    [
+                                                                        {
+                                                                            "node":  "Attach Drive Link",
+                                                                            "type":  "main",
+                                                                            "index":  0
+                                                                        }
+                                                                    ]
+                                                                ]
+                                                   },
+                        "Attach Drive Link":  {
+                                                  "main":  [
+                                                               [
+                                                                   {
+                                                                       "node":  "Merge Before Sheets",
+                                                                       "type":  "main",
+                                                                       "index":  0
+                                                                   }
+                                                               ]
+                                                           ]
+                                              },
+                        "No Drive Upload":  {
+                                                "main":  [
+                                                             [
+                                                                 {
+                                                                     "node":  "Merge Before Sheets",
+                                                                     "type":  "main",
+                                                                     "index":  1
+                                                                 }
+                                                             ]
+                                                         ]
+                                            },
+                        "Merge Before Sheets":  {
+                                                    "main":  [
+                                                                 [
+                                                                     {
+                                                                         "node":  "Simpan ke Google Sheets",
+                                                                         "type":  "main",
+                                                                         "index":  0
+                                                                     }
+                                                                 ]
+                                                             ]
+                                                },
+                        "Simpan ke Google Sheets":  {
+                                                        "main":  [
+                                                                     [
+                                                                         {
+                                                                             "node":  "Code Reply Body",
+                                                                             "type":  "main",
+                                                                             "index":  0
+                                                                         }
+                                                                     ]
+                                                                 ]
+                                                    },
+                        "Code Reply Body":  {
+                                                "main":  [
+                                                             [
+                                                                 {
+                                                                     "node":  "Kirim Balasan",
+                                                                     "type":  "main",
+                                                                     "index":  0
+                                                                 }
+                                                             ]
+                                                         ]
+                                            }
+                    },
+    "active":  false,
+    "settings":  {
+                     "executionOrder":  "v1"
+                 },
+    "meta":  {
+                 "templateCredsSetupCompleted":  true,
+                 "instanceId":  "d1b023dca55053f5871451369f9fd60270adb6c7b1c37d3e56598cd2c874b394"
+             },
+    "id":  "vHOjuXNyWCQHsKpJ",
+    "tags":  [
+
+             ]
+}

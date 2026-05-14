@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Telegram Expense Tracker Portfolio Demo</title>
+  <meta name="description" content="Portfolio demo for an n8n Telegram expense tracker with Gemini OCR, Google Sheets, and Google Drive automation.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header" id="header">
+    <div class="header__inner">
+      <div class="header__brand">
+        <div>
+          <h1 class="header__title">Telegram Expense Tracker</h1>
+          <p class="header__subtitle">AI Receipt OCR Automation</p>
+        </div>
+      </div>
+      <div class="header__actions">
+        <span class="header__badge" id="statusBadge">
+          <span class="header__badge-dot"></span>
+          Demo Mode
+        </span>
+        <a href="https://github.com/ilhamsugoi" target="_blank" rel="noopener" class="header__github-btn" title="View GitHub profile">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true">
+            <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+          </svg>
+          Source Code
+        </a>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="hero" id="hero">
+      <div class="hero__content">
+        <div class="hero__text">
+          <span class="hero__tag">Portfolio Project</span>
+          <h2 class="hero__heading">
+            Automated Expense Tracker with <span class="gradient-text">Telegram and n8n</span>
+          </h2>
+          <p class="hero__description">
+            Log expenses from everyday Telegram messages and receipt photos. The workflow handles parsing,
+            categorization, sheet entry, receipt archiving, and confirmation replies, turning casual chat inputs
+            into organized spending data for better decisions.
+          </p>
+          <div class="hero__tech-stack">
+            <span class="tech-pill">n8n</span>
+            <span class="tech-pill">Telegram Bot API</span>
+            <span class="tech-pill">Gemini 1.5 Flash</span>
+            <span class="tech-pill">Google Sheets</span>
+            <span class="tech-pill">Google Drive</span>
+          </div>
+        </div>
+        <div class="hero__visual">
+          <div class="flow-diagram" aria-label="Telegram Expense Tracker workflow">
+            <div class="flow-node flow-node--telegram">
+              <div class="flow-node__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.1 18.6 20c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.2L6 13.5 1.1 12c-1.1-.3-1.1-1.1.2-1.6L20.4 3c.9-.3 1.7.2 1.5 1.1z"/></svg>
+              </div>
+              <span>Telegram</span>
+            </div>
+            <div class="flow-arrow"><svg viewBox="0 0 60 24" fill="none"><path d="M0 12H50M50 12L42 4M50 12L42 20" stroke="url(#arrow-a)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="arrow-a" x1="0" y1="12" x2="60" y2="12"><stop stop-color="#6366f1" stop-opacity=".3"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs></svg></div>
+            <div class="flow-node flow-node--n8n">
+              <div class="flow-node__icon flow-node__icon--text" aria-hidden="true">n8n</div>
+              <span>Webhook</span>
+            </div>
+            <div class="flow-arrow"><svg viewBox="0 0 60 24" fill="none"><path d="M0 12H50M50 12L42 4M50 12L42 20" stroke="url(#arrow-b)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="arrow-b" x1="0" y1="12" x2="60" y2="12"><stop stop-color="#8b5cf6" stop-opacity=".3"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs></svg></div>
+            <div class="flow-node flow-node--gemini">
+              <div class="flow-node__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 2.5c1.1 4.8 4.4 8.2 9.5 9.5-5.1 1.3-8.4 4.7-9.5 9.5-1.1-4.8-4.4-8.2-9.5-9.5 5.1-1.3 8.4-4.7 9.5-9.5z" fill="currentColor"/></svg>
+              </div>
+              <span>Gemini OCR</span>
+            </div>
+          </div>
+          <div class="flow-sinks">
+            <span>Rows appended to Google Sheets</span>
+            <span>Receipts archived to Drive when needed</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls" id="controls">
+      <div class="controls__inner">
+        <div class="controls__left">
+          <h3 class="controls__title">Live Simulation</h3>
+          <p class="controls__desc">Simulate text parsing, receipt OCR, Sheets append, Drive upload, and Telegram reply.</p>
+        </div>
+        <div class="controls__right">
+          <button class="btn btn--primary" id="btnRun" onclick="runExpenseDemo()">
+            <span class="btn__icon">▶</span>
+            Run Workflow
+          </button>
+          <button class="btn btn--secondary" id="btnReset" onclick="resetDemo()">
+            <span class="btn__icon">↻</span>
+            Reset
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="dashboard" id="dashboard">
+      <div class="stats-grid">
+        <div class="stat-card stat-card--total" id="cardTotal">
+          <div class="stat-card__header">
+            <span class="stat-card__label">Inputs</span>
+            <span class="stat-card__icon">📥</span>
+          </div>
+          <div class="stat-card__value" id="inputCount">0</div>
+          <div class="stat-card__footer">Messages and photos</div>
+          <div class="stat-card__bar stat-card__bar--total"></div>
+        </div>
+        <div class="stat-card stat-card--sent" id="cardParsed">
+          <div class="stat-card__header">
+            <span class="stat-card__label">Parsed</span>
+            <span class="stat-card__icon">✅</span>
+          </div>
+          <div class="stat-card__value" id="parsedCount">0</div>
+          <div class="stat-card__footer">Valid expense rows</div>
+          <div class="stat-card__bar stat-card__bar--sent"></div>
+        </div>
+        <div class="stat-card stat-card--skipped" id="cardDrive">
+          <div class="stat-card__header">
+            <span class="stat-card__label">Drive Uploads</span>
+            <span class="stat-card__icon">☁</span>
+          </div>
+          <div class="stat-card__value" id="driveCount">0</div>
+          <div class="stat-card__footer">Tagihan or kesehatan</div>
+          <div class="stat-card__bar stat-card__bar--skipped"></div>
+        </div>
+        <div class="stat-card stat-card--failed" id="cardFailed">
+          <div class="stat-card__header">
+            <span class="stat-card__label">Blocked</span>
+            <span class="stat-card__icon">⚠</span>
+          </div>
+          <div class="stat-card__value" id="blockedCount">0</div>
+          <div class="stat-card__footer">Whitelist or parse errors</div>
+          <div class="stat-card__bar stat-card__bar--failed"></div>
+        </div>
+      </div>
+
+      <div class="dashboard__columns">
+        <div class="panel panel--console">
+          <div class="panel__header">
+            <h3 class="panel__title">Console Output</h3>
+            <span class="panel__badge" id="consoleBadge">Idle</span>
+          </div>
+          <div class="panel__body">
+            <div class="console-output" id="consoleOutput">
+              <div class="console-line console-line--info">Waiting for workflow simulation...</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel panel--message">
+          <div class="panel__header">
+            <h3 class="panel__title">Telegram Reply Preview</h3>
+            <span class="panel__badge panel__badge--active" id="replyBadge">ready</span>
+          </div>
+          <div class="panel__body">
+            <div class="telegram-preview">
+              <div class="telegram-bubble telegram-bubble--user">
+                <p id="userMessage">makan siang 35rb di warteg bahari</p>
+                <span class="telegram-bubble__meta">Kamu · text message</span>
+              </div>
+              <div class="telegram-bubble telegram-bubble--bot">
+                <p id="botReply">Pengeluaran dicatat: Makan · Rp 35.000 · Warteg Bahari</p>
+                <span class="telegram-bubble__meta">Expense Bot · Markdown reply</span>
+              </div>
+            </div>
+            <div class="chat-rule">
+              <strong>Workflow rule</strong>
+              <span>Only whitelisted chat IDs are processed. API keys are stored outside the workflow file in production.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel panel--table">
+        <div class="panel__header">
+          <h3 class="panel__title">Sheet Rows Preview</h3>
+          <span class="panel__badge" id="tableBadge">0 rows</span>
+        </div>
+        <div class="panel__body">
+          <div class="table-wrapper">
+            <table class="expense-table">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Nominal</th>
+                  <th>Kategori</th>
+                  <th>Deskripsi</th>
+                  <th>Sumber</th>
+                  <th>Result</th>
+                </tr>
+              </thead>
+              <tbody id="expenseTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="code-section" id="codeSection">
+      <div class="code-section__header">
+        <h3 class="code-section__title">How It Works</h3>
+        <p class="code-section__desc">Key workflow logic adapted from the imported n8n JSON.</p>
+      </div>
+      <div class="code-cards">
+        <div class="code-card">
+          <div class="code-card__label">1. Extract Telegram Message</div>
+          <pre class="code-card__pre"><code>const msg = body?.message || body?.edited_message;
+const chatId = msg.chat?.id?.toString() || "";
+const type = msg.photo ? "photo" : "text";
+const text = msg.text || msg.caption || "";
+const allowed = ALLOWED.includes(chatId);</code></pre>
+        </div>
+        <div class="code-card">
+          <div class="code-card__label">2. Ask Gemini for JSON</div>
+          <pre class="code-card__pre"><code>{
+  "tanggal": "YYYY-MM-DD",
+  "nominal": 0,
+  "kategori": "Makan",
+  "deskripsi": "",
+  "toko": ""
+}</code></pre>
+        </div>
+        <div class="code-card">
+          <div class="code-card__label">3. Append and Reply</div>
+          <pre class="code-card__pre"><code>Sheets.append(row);
+
+Telegram.sendMessage({
+  chat_id: chatId,
+  parse_mode: "Markdown",
+  text: confirmationText
+});</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="features" id="features">
+      <h3 class="features__title">Key Features</h3>
+      <div class="features__grid">
+        <div class="feature-card">
+          <div class="feature-card__icon">💬</div>
+          <h4>Telegram-first Input</h4>
+          <p>Users can send casual Indonesian expense notes or upload receipt photos directly from chat.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-card__icon">🧠</div>
+          <h4>AI Parsing</h4>
+          <p>Gemini converts messy text and receipt OCR into a consistent JSON expense schema.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-card__icon">📊</div>
+          <h4>Sheets Ledger</h4>
+          <p>Every successful parse appends date, amount, category, description, source, owner, and receipt link.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-card__icon">☁</div>
+          <h4>Drive Archive</h4>
+          <p>Receipts for bill and health categories can be saved to Drive for reimbursement or audit trails.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="screenshots" id="screenshots">
+      <div class="screenshots__header">
+        <h3 class="screenshots__title">Real Workflow Screenshots</h3>
+        <p class="screenshots__subtitle">Actual Telegram reply, Google Sheets ledger, and n8n canvas from the working automation.</p>
+      </div>
+      <div class="screenshots__grid">
+        <figure class="screenshot-card screenshot-card--tall">
+          <img src="assets/screenshots/telegram-receipt-reply.png" alt="Telegram bot reading a receipt photo and replying with parsed expense details">
+          <figcaption>
+            <strong>Telegram input and reply</strong>
+            Receipt photo parsed into category, amount, description, merchant, and date.
+          </figcaption>
+        </figure>
+        <figure class="screenshot-card">
+          <img src="assets/screenshots/google-sheets-ledger-redacted.png" alt="Google Sheets expense ledger populated by the Telegram bot workflow">
+          <figcaption>
+            <strong>Google Sheets ledger</strong>
+            Structured rows appended with source, owner, chat ID, and receipt link fields.
+          </figcaption>
+        </figure>
+        <figure class="screenshot-card screenshot-card--wide">
+          <img src="assets/screenshots/n8n-workflow-canvas.png" alt="n8n workflow canvas showing Telegram, Gemini, Google Drive, Google Sheets, and Telegram reply nodes">
+          <figcaption>
+            <strong>n8n workflow canvas</strong>
+            Branches for text input, receipt OCR, Drive archive, Sheets append, and Telegram response.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="comparison" id="security">
+      <h3 class="comparison__title">Demo Safety & Setup Notes</h3>
+      <p class="comparison__subtitle">This live demo uses mock data and a sanitized n8n template. It does not call Telegram, Gemini, Google Sheets, Google Drive, or n8n.</p>
+      <div class="comparison__highlight">
+        <div class="comparison__highlight-icon">🔐</div>
+        <div class="comparison__highlight-text">
+          <h4>No live credentials are included</h4>
+          <p>The downloadable n8n workflow is a template. Users bring their own Telegram bot token, Gemini API key, Google credentials, Sheet ID, Drive folder ID, and allowed chat IDs before running it in their own n8n instance.</p>
+        </div>
+      </div>
+      <div class="comparison__panel">
+        <div class="comparison__panel-header">
+          <h3 class="comparison__panel-title">Setup Checklist</h3>
+          <span class="comparison__panel-badge">template ready</span>
+        </div>
+        <div class="comparison__table-wrapper">
+          <table class="comparison__table">
+            <thead>
+              <tr>
+                <th>Area</th>
+                <th>Template behavior</th>
+                <th>User action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="comparison__row--highlight">
+                <td><strong>Secrets</strong></td>
+                <td>Uses placeholder environment variables.</td>
+                <td><span class="comparison__check">Add your own credentials in n8n</span></td>
+              </tr>
+              <tr>
+                <td>Access Control</td>
+                <td>Reads allowed chat IDs from config.</td>
+                <td><span class="comparison__check">Set ALLOWED_CHAT_IDS</span></td>
+              </tr>
+              <tr>
+                <td>Receipt Upload</td>
+                <td>Uploads only receipt photos for selected categories.</td>
+                <td><span class="comparison__check">Set Drive folder and category rules</span></td>
+              </tr>
+              <tr>
+                <td>Timezone</td>
+                <td>Provides a timezone config value.</td>
+                <td><span class="comparison__warn">Use the timezone for your region</span></td>
+              </tr>
+              <tr>
+                <td>Parsing</td>
+                <td>Returns structured JSON for Sheets.</td>
+                <td><span class="comparison__check">Review unclear receipt outputs</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <p class="footer__text">Built as a portfolio demo for n8n, Telegram Bot API, Gemini, Google Sheets, and Google Drive.</p>
+      <p class="footer__note">Uses mock data only. No real credentials are exposed on this page.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

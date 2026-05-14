@@ -1,0 +1,23 @@
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local environment
+.env
+.env.*
+
+# Logs and temporary files
+*.log
+tmp/
+temp/
+
+# Local QA screenshots
+desktop-*.png
+mobile-*.png
+
+# Keep real workflow exports private unless sanitized
+*credential*.json
+*secret*.json
+*token*.json
